@@ -35,7 +35,7 @@ export default function ImageLightbox({
     }
 
     window.addEventListener('keydown', handleKeyDown)
-    
+
     // Prevent body scroll when lightbox is open
     document.body.style.overflow = 'hidden'
 
@@ -54,26 +54,26 @@ export default function ImageLightbox({
 
   return (
     <div
-      className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center p-4 sm:p-6 animate-in fade-in duration-200"
+      role="dialog"
+      aria-modal="true"
+      aria-label={productName ? `${productName} images` : 'Product images'}
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-ink-950/97 p-4 sm:p-6"
       onClick={handleBackdropClick}
     >
-      {/* Close Button */}
-      <button
-        onClick={onClose}
-        className="absolute top-4 right-4 sm:top-6 sm:right-6 z-[110] bg-white/10 hover:bg-white/20 text-white p-2 sm:p-3 rounded-full transition-all backdrop-blur-sm hover:scale-110"
-        aria-label="Close"
-      >
-        <X size={24} strokeWidth={2.5} />
-      </button>
-
-      {/* Product Name (Optional) */}
       {productName && (
-        <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-[110] bg-white/10 backdrop-blur-sm text-white px-4 py-2 rounded-full">
-          <p className="text-sm sm:text-base font-semibold">{productName}</p>
-        </div>
+        <p className="absolute left-4 top-4 z-[110] max-w-[60%] truncate font-mono text-[11px] uppercase tracking-label text-steel-500 sm:left-6 sm:top-6">
+          {productName}
+        </p>
       )}
 
-      {/* Navigation Arrows */}
+      <button
+        onClick={onClose}
+        className="absolute right-4 top-4 z-[110] rounded-md border border-white/15 bg-white/5 p-2.5 text-fog transition-colors hover:border-beacon-500 hover:text-beacon-500 sm:right-6 sm:top-6"
+        aria-label="Close"
+      >
+        <X size={22} strokeWidth={2.5} />
+      </button>
+
       {hasMultipleImages && (
         <>
           <button
@@ -81,67 +81,63 @@ export default function ImageLightbox({
               e.stopPropagation()
               onPrev()
             }}
-            className="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 z-[110] bg-white/10 hover:bg-white/20 text-white p-3 sm:p-4 rounded-full transition-all backdrop-blur-sm hover:scale-110"
+            className="absolute left-2 top-1/2 z-[110] -translate-y-1/2 rounded-md border border-white/15 bg-white/5 p-3 text-fog transition-colors hover:border-beacon-500 hover:text-beacon-500 sm:left-6"
             aria-label="Previous image"
           >
-            <ChevronLeft size={32} strokeWidth={2.5} />
+            <ChevronLeft size={28} strokeWidth={2.5} />
           </button>
           <button
             onClick={(e) => {
               e.stopPropagation()
               onNext()
             }}
-            className="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 z-[110] bg-white/10 hover:bg-white/20 text-white p-3 sm:p-4 rounded-full transition-all backdrop-blur-sm hover:scale-110"
+            className="absolute right-2 top-1/2 z-[110] -translate-y-1/2 rounded-md border border-white/15 bg-white/5 p-3 text-fog transition-colors hover:border-beacon-500 hover:text-beacon-500 sm:right-6"
             aria-label="Next image"
           >
-            <ChevronRight size={32} strokeWidth={2.5} />
+            <ChevronRight size={28} strokeWidth={2.5} />
           </button>
         </>
       )}
 
       {/* Main Image */}
-      <div className="relative max-w-7xl max-h-full w-full h-full flex items-center justify-center">
+      <div className="relative flex h-full max-h-full w-full max-w-7xl items-center justify-center">
         <img
           src={images[currentIndex]}
-          alt={`${productName || 'Product'} - Image ${currentIndex + 1}`}
-          className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
+          alt={`${productName || 'Product'} — image ${currentIndex + 1} of ${images.length}`}
+          className="max-h-full max-w-full rounded-sm object-contain shadow-2xl"
           onClick={(e) => e.stopPropagation()}
         />
       </div>
 
-      {/* Image Indicators */}
       {hasMultipleImages && (
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-[110] flex gap-2 bg-white/10 backdrop-blur-sm px-4 py-3 rounded-full">
-          {images.map((_, idx) => (
-            <button
-              key={idx}
-              onClick={(e) => {
-                e.stopPropagation()
-                const diff = idx - currentIndex
-                if (diff > 0) {
-                  for (let i = 0; i < diff; i++) onNext()
-                } else if (diff < 0) {
-                  for (let i = 0; i < Math.abs(diff); i++) onPrev()
-                }
-              }}
-              className={`transition-all duration-300 rounded-full ${
-                idx === currentIndex
-                  ? 'bg-white w-10 h-3'
-                  : 'bg-white/50 hover:bg-white/75 w-3 h-3'
-              }`}
-              aria-label={`View image ${idx + 1}`}
-            />
-          ))}
-        </div>
-      )}
+        <div className="absolute bottom-6 left-1/2 z-[110] flex -translate-x-1/2 flex-col items-center gap-3">
+          <div className="flex gap-1.5">
+            {images.map((_, idx) => (
+              <button
+                key={idx}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  const diff = idx - currentIndex
+                  if (diff > 0) {
+                    for (let i = 0; i < diff; i++) onNext()
+                  } else if (diff < 0) {
+                    for (let i = 0; i < Math.abs(diff); i++) onPrev()
+                  }
+                }}
+                className={`h-1.5 transition-all duration-200 ${
+                  idx === currentIndex ? 'w-9 bg-beacon-500' : 'w-4 bg-white/35 hover:bg-white/70'
+                }`}
+                aria-label={`View image ${idx + 1}`}
+                aria-current={idx === currentIndex}
+              />
+            ))}
+          </div>
 
-      {/* Image Counter */}
-      {hasMultipleImages && (
-        <div className="absolute bottom-20 left-1/2 -translate-x-1/2 z-[110] bg-white/10 backdrop-blur-sm text-white px-4 py-2 rounded-full text-sm font-semibold">
-          {currentIndex + 1} / {images.length}
+          <p className="font-mono text-[11px] uppercase tracking-label text-steel-500">
+            {currentIndex + 1} / {images.length}
+          </p>
         </div>
       )}
     </div>
   )
 }
-

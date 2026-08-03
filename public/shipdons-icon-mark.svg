@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <style>
+      .ink { fill:#0E1B2A; }
+      .beacon { fill:#F5541D; }
+      .beacon-stroke { stroke:#F5541D; }
+    </style>
+  </defs>
+
+  <!-- badge -->
+  <rect x="8" y="8" width="240" height="240" rx="54" class="ink"/>
+
+  <!-- inline keyline, like a stamp border -->
+  <rect x="28" y="28" width="200" height="200" rx="38" fill="none" class="beacon-stroke" stroke-width="6"/>
+
+  <!-- registration dots at corners -->
+  <circle cx="40" cy="40" r="4" class="beacon"/>
+  <circle cx="216" cy="40" r="4" class="beacon"/>
+  <circle cx="40" cy="216" r="4" class="beacon"/>
+  <circle cx="216" cy="216" r="4" class="beacon"/>
+
+  <!-- chevron / route arrow -->
+  <path d="M 92,68 L 172,128 L 92,188" fill="none" class="beacon-stroke" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- stencil bridge notch cutting the tip, authentic stencil-letter detail -->
+  <rect x="160" y="118" width="18" height="20" class="ink" transform="rotate(-32 169 128)"/>
+</svg>

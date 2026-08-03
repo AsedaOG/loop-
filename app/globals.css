@@ -2,59 +2,187 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 255, 255, 255;
-  --background-end-rgb: 255, 255, 255;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-fog text-ink-900 font-sans antialiased;
+  }
+
+  /* Display face is set as signage: uppercase, tight, heavy. */
+  h1,
+  h2,
+  h3 {
+    @apply font-display uppercase tracking-display text-ink-900;
+    line-height: 0.95;
+  }
+
+  /* One visible focus treatment everywhere — a beacon keyline, never removed. */
+  :focus-visible {
+    outline: 2px solid theme('colors.beacon.500');
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background: theme('colors.beacon.500');
+    color: #ffffff;
+  }
 }
 
-body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
+@layer components {
+  /*
+   * Section eyebrow: numbered, stencil-tracked, with a rule running to the edge.
+   * <p class="eyebrow"><span class="eyebrow-num">01</span>Label</p>
+   */
+  .eyebrow {
+    @apply flex items-center gap-3.5 font-mono text-xs font-semibold uppercase tracking-stencil text-beacon-700;
+  }
+
+  .eyebrow::after {
+    content: '';
+    @apply h-px flex-1 bg-ink-900/12;
+  }
+
+  .eyebrow-num {
+    @apply text-steel-600;
+  }
+
+  .on-ink .eyebrow {
+    @apply text-beacon-500;
+  }
+
+  .on-ink .eyebrow::after {
+    @apply bg-white/12;
+  }
+
+  .on-ink .eyebrow-num {
+    @apply text-steel-500;
+  }
+
+  /* Small uppercase mono label used for data, captions and field labels. */
+  .label-mono {
+    @apply font-mono text-[11px] font-semibold uppercase tracking-label text-steel-600;
+  }
+
+  /* Bordered mono chip — reads as a stamped consignment tag. */
+  .stamp {
+    @apply inline-flex items-center gap-1.5 border border-ink-900/15 bg-white/90 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-tag text-ink-900;
+  }
+
+  .stamp-beacon {
+    @apply border-beacon-500/40 bg-beacon-50 text-beacon-700;
+  }
+
+  .stamp-ink {
+    @apply border-white/20 bg-ink-900/85 text-fog backdrop-blur-sm;
+  }
+
+  /* Buttons ------------------------------------------------------------- */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-label transition-colors duration-150 disabled:cursor-not-allowed;
+  }
+
+  /* Primary action on a light ground. */
+  .btn-ink {
+    @apply btn bg-ink-900 text-fog hover:bg-ink-700 disabled:bg-steel-300 disabled:text-steel-600;
+  }
+
+  /*
+   * The single strongest signal on a page — ink text on beacon, hazard-signage
+   * style. White on beacon measures 3.4:1 and is not used.
+   */
+  .btn-beacon {
+    @apply btn bg-beacon-500 text-ink-900 hover:bg-beacon-600 disabled:bg-steel-300 disabled:text-steel-600;
+  }
+
+  .btn-outline {
+    @apply btn border border-ink-900/25 bg-transparent text-ink-900 hover:border-ink-900 hover:bg-ink-900 hover:text-fog;
+  }
+
+  /* Same, reversed out on an ink ground. */
+  .btn-outline-light {
+    @apply btn border border-white/25 bg-transparent text-fog hover:border-white hover:bg-white/10;
+  }
+
+  /* Fields --------------------------------------------------------------- */
+  .field {
+    @apply w-full rounded-md border border-steel-300 bg-white px-4 py-3 text-ink-900 placeholder:text-steel-500 focus:border-ink-900 focus:outline-none focus:ring-1 focus:ring-ink-900;
+  }
+
+  /* Panels --------------------------------------------------------------- */
+  .panel {
+    @apply rounded-md border border-ink-900/8 bg-white shadow-sm;
+  }
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
   }
+
+  /* Faint beacon grid — the blueprint ground under ink sections. */
+  .blueprint {
+    background-image: repeating-linear-gradient(
+        0deg,
+        rgba(245, 84, 29, 0.05) 0px,
+        rgba(245, 84, 29, 0.05) 1px,
+        transparent 1px,
+        transparent 64px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        rgba(245, 84, 29, 0.05) 0px,
+        rgba(245, 84, 29, 0.05) 1px,
+        transparent 1px,
+        transparent 64px
+      );
+  }
+
+  /* Corrugated shading, as on a container wall. */
+  .corrugated {
+    background-image: repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 2px,
+      transparent 2px,
+      transparent 26px
+    );
+  }
+
+  .border-rule {
+    border-color: rgba(255, 255, 255, 0.12);
+  }
 }
 
-/* Custom scrollbar */
+/* Scrollbar — steel track, beacon thumb. */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 10px;
+  height: 10px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f5f7f3;
+  background: #e7e9ec;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #8fa57d;
-  border-radius: 4px;
+  background: #8c93a1;
+  border: 2px solid #e7e9ec;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #7a8f68;
+  background: #5c6472;
 }
 
-/* Fade in animation */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-20px);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
-
-.animate-fade-in {
-  animation: fadeIn 0.5s ease-out;
-}
-

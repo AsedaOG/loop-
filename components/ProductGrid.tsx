@@ -4,6 +4,7 @@ import { Product } from '@/lib/airtable'
 import ProductCard from './ProductCard'
 import ProductFilter from './ProductFilter'
 import { useState, useMemo } from 'react'
+import { PackageSearch } from 'lucide-react'
 
 interface ProductGridProps {
   products: Product[]
@@ -30,16 +31,24 @@ export default function ProductGrid({ products }: ProductGridProps) {
 
   if (products.length === 0) {
     return (
-      <div className="text-center py-12">
-        <p className="text-gray-500 text-lg">No products available at the moment.</p>
-        <p className="text-gray-400 text-sm mt-2">Please check back later!</p>
+      <div className="border border-dashed border-steel-300 bg-white/60 px-6 py-20 text-center">
+        <PackageSearch
+          size={40}
+          className="mx-auto text-steel-400"
+          strokeWidth={1.5}
+          aria-hidden="true"
+        />
+        <h3 className="mt-5 text-2xl">Nothing on the manifest</h3>
+        <p className="mt-2 text-sm text-steel-600">
+          No products are listed right now. Check back shortly.
+        </p>
       </div>
     )
   }
 
   return (
     <>
-      <div className="mb-10">
+      <div className="mb-8">
         <ProductFilter
           categories={categories}
           selectedCategory={selectedCategory}
@@ -48,26 +57,32 @@ export default function ProductGrid({ products }: ProductGridProps) {
       </div>
 
       {filteredProducts.length === 0 ? (
-        <div className="text-center py-20 bg-white rounded-2xl shadow-sm">
-          <div className="text-6xl mb-4">🔍</div>
-          <p className="text-gray-600 text-xl mb-2">No products found in this category</p>
-          <p className="text-gray-400 text-sm mb-6">Try browsing our full collection</p>
-          <button
-            onClick={() => setSelectedCategory('all')}
-            className="px-6 py-3 bg-primary-600 text-white rounded-xl font-semibold hover:bg-primary-700 transition-all hover:shadow-lg"
-          >
+        <div className="border border-dashed border-steel-300 bg-white/60 px-6 py-20 text-center">
+          <PackageSearch
+            size={40}
+            className="mx-auto text-steel-400"
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
+          <h3 className="mt-5 text-2xl">No products in this type</h3>
+          <p className="mt-2 text-sm text-steel-600">Try the full catalogue instead.</p>
+          <button onClick={() => setSelectedCategory('all')} className="btn-ink mt-7">
             View All Products
           </button>
         </div>
       ) : (
         <>
-          <div className="mb-6 flex items-center justify-between">
-            <p className="text-gray-600">
-              Showing <span className="font-semibold text-gray-900">{filteredProducts.length}</span> {filteredProducts.length === 1 ? 'product' : 'products'}
-            </p>
-          </div>
-          
-          <div id="products" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 lg:gap-8">
+          <p
+            className="label-mono mb-6"
+            aria-live="polite"
+          >
+            {filteredProducts.length} {filteredProducts.length === 1 ? 'item' : 'items'} listed
+          </p>
+
+          <div
+            id="products"
+            className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 lg:gap-6"
+          >
             {filteredProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
@@ -77,4 +92,3 @@ export default function ProductGrid({ products }: ProductGridProps) {
     </>
   )
 }
-

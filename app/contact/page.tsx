@@ -1,180 +1,99 @@
-'use client'
+import type { Metadata } from 'next'
+import { Mail, Phone, MapPin } from 'lucide-react'
+import PageHeader from '@/components/PageHeader'
+import ContactForm from '@/components/ContactForm'
 
-import { Mail, Phone, MapPin, Send } from 'lucide-react'
-import { useState } from 'react'
+export const metadata: Metadata = {
+  title: 'Contact',
+  description:
+    'Reach Shipdons Logistics for sourcing requests, order questions, and delivery in Ghana.',
+}
+
+const CHANNELS = [
+  { icon: Mail, label: 'Email', value: 'importscoop@gmail.com', href: 'mailto:importscoop@gmail.com' },
+  { icon: Phone, label: 'Phone', value: '0267 608 944', href: 'tel:0267608944' },
+  { icon: MapPin, label: 'Location', value: 'Accra, Ghana', href: null },
+]
+
+const HOURS = [
+  { day: 'Monday — Friday', time: '09:00 — 18:00' },
+  { day: 'Saturday', time: '10:00 — 16:00' },
+  { day: 'Sunday', time: 'Closed' },
+]
 
 export default function ContactPage() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: '',
-  })
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    // Create mailto link with form data
-    const mailtoLink = `mailto:importscoop@gmail.com?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(
-      `Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
-    )}`
-    window.location.href = mailtoLink
-  }
-
   return (
-    <div className="container mx-auto px-4 py-12">
-      <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-800 mb-4">Contact Us</h1>
-          <p className="text-lg text-gray-600">
-            Have questions? We'd love to hear from you. Send us a message and we'll respond as soon as possible.
-          </p>
-        </div>
+    <>
+      <PageHeader
+        index="07"
+        eyebrow="Get in touch"
+        title="Talk To Us"
+        description="Sourcing requests, order questions, delivery — send a message and we will come back to you."
+        stamp="Accra · GH"
+      />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Contact Information */}
-          <div className="space-y-8">
-            <div className="bg-white rounded-lg shadow-md p-8">
-              <h2 className="text-2xl font-bold text-gray-800 mb-6">Get in Touch</h2>
-              
-              <div className="space-y-6">
-                {/* Email */}
-                <div className="flex items-start gap-4">
-                  <div className="bg-primary-100 p-3 rounded-lg">
-                    <Mail className="text-primary-600" size={24} />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-gray-800 mb-1">Email</h3>
-                    <a 
-                      href="mailto:importscoop@gmail.com"
-                      className="text-primary-600 hover:text-primary-700 transition"
-                    >
-                      importscoop@gmail.com
-                    </a>
-                  </div>
-                </div>
+      <div className="container mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+        <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
+          {/* Channels */}
+          <div className="space-y-5">
+            <div className="rounded-md border border-ink-900/10 bg-white p-7 shadow-sm sm:p-8">
+              <h2 className="text-2xl">Direct Lines</h2>
 
-                {/* Phone */}
-                <div className="flex items-start gap-4">
-                  <div className="bg-primary-100 p-3 rounded-lg">
-                    <Phone className="text-primary-600" size={24} />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-gray-800 mb-1">Phone</h3>
-                    <a 
-                      href="tel:0267608944"
-                      className="text-primary-600 hover:text-primary-700 transition"
-                    >
-                      0267608944
-                    </a>
-                  </div>
-                </div>
+              <ul className="mt-7 space-y-6">
+                {CHANNELS.map(({ icon: Icon, label, value, href }) => (
+                  <li key={label} className="flex items-start gap-4">
+                    <span className="mt-0.5 shrink-0 rounded-sm border border-ink-900/12 bg-fog p-2.5">
+                      <Icon size={18} className="text-beacon-700" aria-hidden="true" />
+                    </span>
 
-                {/* Location */}
-                <div className="flex items-start gap-4">
-                  <div className="bg-primary-100 p-3 rounded-lg">
-                    <MapPin className="text-primary-600" size={24} />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-gray-800 mb-1">Location</h3>
-                    <p className="text-gray-600">Ghana</p>
-                  </div>
-                </div>
-              </div>
+                    <div className="min-w-0">
+                      <p className="label-mono">{label}</p>
+                      {href ? (
+                        <a
+                          href={href}
+                          className="mt-1.5 block break-words font-mono text-sm text-ink-900 underline decoration-beacon-500 decoration-2 underline-offset-4 transition-colors hover:text-beacon-700"
+                        >
+                          {value}
+                        </a>
+                      ) : (
+                        <p className="mt-1.5 font-mono text-sm text-ink-900">{value}</p>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            {/* Business Hours */}
-            <div className="bg-primary-50 border border-primary-200 rounded-lg p-6">
-              <h3 className="font-bold text-gray-800 mb-4">Business Hours</h3>
-              <div className="space-y-2 text-gray-700">
-                <div className="flex justify-between">
-                  <span>Monday - Friday</span>
-                  <span className="font-semibold">9:00 AM - 6:00 PM</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Saturday</span>
-                  <span className="font-semibold">10:00 AM - 4:00 PM</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Sunday</span>
-                  <span className="font-semibold">Closed</span>
-                </div>
-              </div>
+            <div className="on-ink rounded-md bg-ink-900 p-7 corrugated sm:p-8">
+              <h2 className="text-2xl text-white">Office Hours</h2>
+
+              <dl className="mt-6">
+                {HOURS.map(({ day, time }) => (
+                  <div
+                    key={day}
+                    className="flex justify-between gap-4 border-t border-white/10 py-3 font-mono text-xs uppercase tracking-tag"
+                  >
+                    <dt className="text-steel-500">{day}</dt>
+                    <dd className="text-fog">{time}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
           </div>
 
-          {/* Contact Form */}
-          <div className="bg-white rounded-lg shadow-md p-8">
-            <h2 className="text-2xl font-bold text-gray-800 mb-6">Send us a Message</h2>
-            
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-gray-700 font-semibold mb-2">
-                  Your Name *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  placeholder="John Doe"
-                />
-              </div>
+          {/* Form */}
+          <div className="rounded-md border border-ink-900/10 bg-white p-7 shadow-sm sm:p-9">
+            <h2 className="text-2xl">Send A Message</h2>
+            <p className="mt-2.5 max-w-prose text-sm leading-relaxed text-steel-600">
+              Tell us what you are after. Specification, quantity and timeline help most.
+            </p>
 
-              <div>
-                <label className="block text-gray-700 font-semibold mb-2">
-                  Your Email *
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  placeholder="john@example.com"
-                />
-              </div>
-
-              <div>
-                <label className="block text-gray-700 font-semibold mb-2">
-                  Subject *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formData.subject}
-                  onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  placeholder="How can we help?"
-                />
-              </div>
-
-              <div>
-                <label className="block text-gray-700 font-semibold mb-2">
-                  Message *
-                </label>
-                <textarea
-                  required
-                  value={formData.message}
-                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  placeholder="Tell us more about your inquiry..."
-                  rows={6}
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="w-full bg-primary-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-primary-700 transition flex items-center justify-center gap-2"
-              >
-                <Send size={20} />
-                Send Message
-              </button>
-            </form>
+            <div className="mt-8">
+              <ContactForm />
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </>
   )
 }
-

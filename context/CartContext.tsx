@@ -9,6 +9,8 @@ export interface CartItem extends Product {
 
 interface CartContextType {
   cart: CartItem[]
+  /** False until the cart has been read from localStorage after mount. */
+  isLoaded: boolean
   addToCart: (product: Product) => void
   removeFromCart: (productId: string) => void
   updateQuantity: (productId: string, quantity: number) => void
@@ -23,6 +25,7 @@ const CartContext = createContext<CartContextType | undefined>(undefined)
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([])
+  const [isLoaded, setIsLoaded] = useState(false)
 
   // Load cart from localStorage on mount
   useEffect(() => {
@@ -30,12 +33,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     if (savedCart) {
       setCart(JSON.parse(savedCart))
     }
+    setIsLoaded(true)
   }, [])
 
-  // Save cart to localStorage whenever it changes
+  // Save cart to localStorage whenever it changes (skip until loaded, so the
+  // initial empty render can't wipe a saved cart).
   useEffect(() => {
-    localStorage.setItem('cart', JSON.stringify(cart))
-  }, [cart])
+    if (isLoaded) {
+      localStorage.setItem('cart', JSON.stringify(cart))
+    }
+  }, [cart, isLoaded])
 
   const addToCart = (product: Product) => {
     setCart((prevCart) => {
@@ -98,6 +105,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     <CartContext.Provider
       value={{
         cart,
+        isLoaded,
         addToCart,
         removeFromCart,
         updateQuantity,

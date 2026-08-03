@@ -4,10 +4,11 @@ import { useCart } from '@/context/CartContext'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { Loader2, CheckCircle, Info, Truck } from 'lucide-react'
+import { Loader2, Info, Truck, ArrowRight } from 'lucide-react'
+import Barcode from '@/components/Barcode'
 
 export default function CheckoutPage() {
-  const { cart, getTotalPrice, getTotalShipping, hasEstimateOnArrival, clearCart } = useCart()
+  const { cart, isLoaded, getTotalPrice, getTotalShipping, hasEstimateOnArrival, clearCart } = useCart()
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
@@ -16,14 +17,14 @@ export default function CheckoutPage() {
     customerId: '',
     comments: '',
   })
-  
+
   const subtotal = getTotalPrice()
   const shippingCost = getTotalShipping()
   const showEstimateMessage = hasEstimateOnArrival()
   const grandTotal = subtotal + shippingCost
-  
+
   // Get list of items with estimate-on-arrival shipping
-  const estimateItems = cart.filter(item => 
+  const estimateItems = cart.filter(item =>
     item.includeShip?.toLowerCase().includes('estimate')
   )
 
@@ -59,7 +60,7 @@ export default function CheckoutPage() {
         clearCart()
         setTimeout(() => {
           router.push('/')
-        }, 5000)
+        }, 8000)
       } else {
         alert(data.error || 'Failed to place order. Please try again.')
       }
@@ -71,6 +72,12 @@ export default function CheckoutPage() {
     }
   }
 
+  // Wait for the cart to hydrate from localStorage before deciding it's empty,
+  // otherwise a hard reload of /checkout always bounces back to /cart.
+  if (!isLoaded && !success) {
+    return null
+  }
+
   if (cart.length === 0 && !success) {
     router.push('/cart')
     return null
@@ -78,159 +85,206 @@ export default function CheckoutPage() {
 
   if (success) {
     return (
-      <div className="container mx-auto px-4 py-16 text-center">
-        <CheckCircle size={64} className="mx-auto text-green-500 mb-4" />
-        <h2 className="text-3xl font-bold text-gray-800 mb-4">Order Placed Successfully!</h2>
-        {checkoutNumber && (
-          <div className="bg-primary-50 border-2 border-primary-200 rounded-xl p-6 max-w-md mx-auto mb-6">
-            <p className="text-gray-700 mb-2">Your Checkout Number:</p>
-            <p className="text-4xl font-bold text-primary-600">#{checkoutNumber}</p>
-            <p className="text-sm text-gray-600 mt-2">Please save this number for your records</p>
+      <div className="container mx-auto px-4 py-24 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-lg text-center">
+          <p className="eyebrow mb-8 justify-center">
+            <span className="eyebrow-num">05</span>
+            <span>Consignment accepted</span>
+          </p>
+
+          <h1 className="text-5xl sm:text-6xl">Order Stamped</h1>
+
+          {checkoutNumber && (
+            <div className="mt-10 inline-block animate-stamp-in border-[3px] border-beacon-500 px-10 py-6">
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-stencil text-beacon-700">
+                Checkout No.
+              </p>
+              <p className="mt-1 font-display text-6xl font-black leading-none text-ink-900">
+                {checkoutNumber}
+              </p>
+            </div>
+          )}
+
+          <div className="mx-auto mt-10 max-w-sm rounded-sm border border-dashed border-ink-900/35 bg-paper-light p-5">
+            <Barcode seed={`order-${checkoutNumber ?? 0}`} className="mb-4" />
+            <p className="text-sm leading-relaxed text-steel-600">
+              Save this number — it identifies your consignment in every message from us.
+            </p>
           </div>
-        )}
-        <p className="text-gray-600 mb-8">
-          Thank you for your order. Your order has been submitted.
-        </p>
-        <p className="text-gray-500">Redirecting to home page...</p>
+
+          <p className="mt-8 text-sm leading-relaxed text-steel-600">
+            Your order is in. We will confirm sourcing and shipping shortly.
+          </p>
+
+          <Link href="/" className="btn-ink mt-8">
+            Back to Catalogue
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+
+          <p className="mt-6 font-mono text-[10px] uppercase tracking-label text-steel-600">
+            Returning to home shortly
+          </p>
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="container mx-auto px-4 py-12">
-      <h1 className="text-3xl font-bold text-gray-800 mb-8">Checkout</h1>
-      
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="bg-white rounded-lg shadow-md p-6">
-          <h2 className="text-xl font-bold text-gray-800 mb-4">Checkout Information</h2>
-          
-          {/* Profile Notice */}
-          <div className="mb-6 bg-primary-50 border-l-4 border-primary-500 p-4 rounded-r-lg">
-            <div className="flex items-start">
-              <Info className="text-primary-600 mr-3 flex-shrink-0 mt-0.5" size={20} />
-              <div className="flex-1">
-                <p className="text-sm text-gray-700 mb-2">
-                  <strong>Need a Customer ID?</strong> You must create a profile first before checking out.
-                </p>
-                <Link 
-                  href="/profile"
-                  className="inline-flex items-center px-4 py-2 bg-primary-600 text-white text-sm font-semibold rounded-lg hover:bg-primary-700 transition"
-                >
-                  Create Profile
-                </Link>
-              </div>
-            </div>
+    <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      <div className="mb-10">
+        <p className="eyebrow mb-5 max-w-xs">
+          <span className="eyebrow-num">05</span>
+          <span>Dispatch</span>
+        </p>
+        <h1 className="text-4xl sm:text-5xl">Checkout</h1>
+      </div>
+
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+        {/* Form */}
+        <div className="rounded-md border border-ink-900/10 bg-white p-6 shadow-sm sm:p-8">
+          <h2 className="text-2xl">Consignor Details</h2>
+
+          <div className="mt-6 border-l-2 border-beacon-500 bg-beacon-50 p-4">
+            <p className="flex items-start gap-2.5 text-sm leading-relaxed text-ink-900">
+              <Info className="mt-0.5 shrink-0 text-beacon-700" size={17} aria-hidden="true" />
+              <span>
+                <strong className="font-semibold">No Customer ID yet?</strong> Register once and we
+                email you an ID to use at every checkout.
+              </span>
+            </p>
+            <Link href="/profile" className="btn-ink mt-4 px-4 py-2.5">
+              Create Profile
+            </Link>
           </div>
-          
-          <form onSubmit={handleSubmit} className="space-y-4">
+
+          <form onSubmit={handleSubmit} className="mt-8 space-y-6">
             <div>
-              <label className="block text-gray-700 font-semibold mb-2">
-                Customer ID *
+              <label htmlFor="customerId" className="label-mono mb-2 block text-ink-900">
+                Customer ID <span className="text-beacon-700">*</span>
               </label>
               <input
+                id="customerId"
                 type="text"
                 required
                 value={formData.customerId}
                 onChange={(e) => setFormData({ ...formData, customerId: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                placeholder="Enter your customer ID"
+                className="field font-mono tracking-tag"
+                placeholder="e.g. CUS-0142"
               />
+              <p className="mt-2 text-xs leading-relaxed text-steel-600">
+                Sent to you by email when you created your profile.
+              </p>
             </div>
 
             <div>
-              <label className="block text-gray-700 font-semibold mb-2">
-                Description / Comments
+              <label htmlFor="comments" className="label-mono mb-2 block text-ink-900">
+                Instructions
               </label>
               <textarea
+                id="comments"
                 value={formData.comments}
                 onChange={(e) => setFormData({ ...formData, comments: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                placeholder="Add any special instructions or comments (optional)"
-                rows={4}
+                className="field"
+                placeholder="Colours, sizes, delivery notes, anything we should know"
+                rows={5}
               />
             </div>
-            
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-primary-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-primary-700 transition disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center"
-            >
+
+            <button type="submit" disabled={loading} className="btn-beacon w-full">
               {loading ? (
                 <>
-                  <Loader2 className="animate-spin mr-2" size={20} />
-                  Processing...
+                  <Loader2 className="animate-spin" size={16} aria-hidden="true" />
+                  Processing
                 </>
               ) : (
-                'Place Order'
+                <>
+                  Place Order
+                  <ArrowRight size={16} aria-hidden="true" />
+                </>
               )}
             </button>
           </form>
         </div>
-        
-        <div className="bg-white rounded-lg shadow-md p-6">
-          <h2 className="text-xl font-bold text-gray-800 mb-4">Order Summary</h2>
-          
-          <div className="space-y-3 mb-4">
-            {cart.map((item) => (
-              <div key={item.id}>
-                <div className="flex justify-between text-gray-700">
-                  <span>
-                    {item.name} x {item.quantity}
-                  </span>
-                  <span className="font-semibold">
-                    GH₵ {(item.price * item.quantity).toFixed(2)}
-                  </span>
-                </div>
-                {/* Shipping indicator */}
-                {item.includeShip?.toLowerCase().includes('estimate') ? (
-                  <div className="flex items-center gap-1 text-xs text-amber-600 mt-1">
-                    <Truck size={12} />
-                    Shipping estimate on arrival
-                  </div>
-                ) : item.shipping && item.shipping > 0 ? (
-                  <div className="flex items-center gap-1 text-xs text-green-600 mt-1">
-                    <Truck size={12} />
-                    Shipping: GH₵ {(item.shipping * item.quantity).toFixed(2)}
-                  </div>
-                ) : null}
-              </div>
-            ))}
+
+        {/* Waybill */}
+        <div className="rounded-sm border border-dashed border-ink-900/35 bg-paper-light p-6 shadow-md sm:p-8">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-2xl">Manifest</h2>
+            <span className="font-mono text-[10px] uppercase tracking-label text-steel-600">
+              {cart.length} {cart.length === 1 ? 'line' : 'lines'}
+            </span>
           </div>
-          
-          <div className="border-t pt-4 space-y-2">
-            <div className="flex justify-between text-gray-700">
-              <span>Subtotal</span>
-              <span className="font-semibold">GH₵ {subtotal.toFixed(2)}</span>
-            </div>
-            
-            {shippingCost > 0 && (
-              <div className="flex justify-between text-gray-700">
-                <span>Shipping</span>
-                <span className="font-semibold">GH₵ {shippingCost.toFixed(2)}</span>
-              </div>
-            )}
-            
-            {showEstimateMessage && (
-              <div className="text-xs text-amber-700 bg-amber-50 border border-amber-200 p-3 rounded-lg">
-                <div className="flex items-start gap-2">
-                  <Truck size={14} className="mt-0.5 flex-shrink-0" />
-                  <div>
-                    <p className="font-semibold mb-1">Shipping estimate on arrival:</p>
-                    <ul className="list-disc list-inside space-y-0.5">
-                      {estimateItems.map((item) => (
-                        <li key={item.id} className="text-xs">{item.name} x {item.quantity}</li>
-                      ))}
-                    </ul>
-                  </div>
+
+          <Barcode seed={`checkout-${cart.length}-${subtotal}`} className="my-5" />
+
+          <ul className="space-y-3.5">
+            {cart.map((item) => (
+              <li key={item.id} className="border-b border-dashed border-ink-900/15 pb-3.5">
+                <div className="flex justify-between gap-4">
+                  <p className="text-sm leading-snug text-ink-900">
+                    {item.name}
+                    <span className="ml-1.5 font-mono text-xs text-steel-600">
+                      ×{item.quantity}
+                    </span>
+                  </p>
+                  <p className="whitespace-nowrap font-mono text-sm font-semibold text-ink-900">
+                    GH₵ {(item.price * item.quantity).toFixed(2)}
+                  </p>
                 </div>
-              </div>
-            )}
-            
-            <div className="border-t pt-2 mt-2">
-              <div className="flex justify-between text-xl font-bold text-gray-800">
-                <span>Total</span>
-                <span>GH₵ {grandTotal.toFixed(2)}</span>
-              </div>
+
+                {item.includeShip?.toLowerCase().includes('estimate') ? (
+                  <p className="mt-1.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-tag text-beacon-700">
+                    <Truck size={11} aria-hidden="true" />
+                    Estimate on arrival
+                  </p>
+                ) : item.shipping && item.shipping > 0 ? (
+                  <p className="mt-1.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-tag text-steel-600">
+                    <Truck size={11} aria-hidden="true" />
+                    Ship GH₵ {(item.shipping * item.quantity).toFixed(2)}
+                  </p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+
+          <dl className="mt-5 space-y-3 font-mono text-sm">
+            <div className="flex justify-between text-steel-600">
+              <dt>Subtotal</dt>
+              <dd className="text-ink-900">GH₵ {subtotal.toFixed(2)}</dd>
+            </div>
+            <div className="flex justify-between text-steel-600">
+              <dt>Shipping</dt>
+              <dd className="text-ink-900">
+                {shippingCost > 0 ? `GH₵ ${shippingCost.toFixed(2)}` : 'Included'}
+              </dd>
+            </div>
+          </dl>
+
+          {showEstimateMessage && (
+            <div className="mt-4 border-l-2 border-beacon-500 bg-beacon-50 p-3">
+              <p className="flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-label text-beacon-700">
+                <Truck size={12} aria-hidden="true" />
+                Estimate on arrival
+              </p>
+              <ul className="mt-2 space-y-1 text-xs leading-relaxed text-steel-600">
+                {estimateItems.map((item) => (
+                  <li key={item.id}>
+                    {item.name} ×{item.quantity}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-[11px] leading-relaxed text-steel-600">
+                Quoted once landed. Not included in the total below.
+              </p>
+            </div>
+          )}
+
+          <div className="mt-5 border-t border-dashed border-ink-900/30 pt-4">
+            <div className="flex items-end justify-between">
+              <span className="label-mono">Total</span>
+              <span className="font-mono text-2xl font-bold text-ink-900">
+                GH₵ {grandTotal.toFixed(2)}
+              </span>
             </div>
           </div>
         </div>
@@ -238,4 +292,3 @@ export default function CheckoutPage() {
     </div>
   )
 }
-

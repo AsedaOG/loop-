@@ -2,8 +2,11 @@
 
 import { useEffect, useState } from 'react'
 import ProductGrid from '@/components/ProductGrid'
+import SearchBar from '@/components/SearchBar'
+import PageHeader from '@/components/PageHeader'
 import { Product } from '@/lib/airtable'
-import { Search, Loader2, X } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
+import Link from 'next/link'
 
 export default function AvailableInGhanaPage() {
   const [allProducts, setAllProducts] = useState<Product[]>([])
@@ -16,12 +19,12 @@ export default function AvailableInGhanaPage() {
       try {
         const response = await fetch('/api/products')
         const data = await response.json()
-        
+
         // Filter products to show only "Available In Ghana" category
         const ghanaProducts = data.products.filter(
           (product: Product) => product.category === 'Available In Ghana'
         )
-        
+
         setAllProducts(ghanaProducts)
         setFilteredProducts(ghanaProducts)
       } catch (error) {
@@ -53,96 +56,56 @@ export default function AvailableInGhanaPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-primary-50 to-white">
-      {/* Hero Section */}
-      <div className="bg-gradient-to-br from-primary-500 via-primary-600 to-primary-800 text-white py-16">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold mb-4">
-            Available In Ghana 🇬🇭
-          </h1>
-          <p className="text-xl text-primary-50 max-w-2xl mx-auto">
-            Products currently in stock and ready for immediate delivery across Ghana
-          </p>
-        </div>
-      </div>
+    <>
+      <PageHeader
+        index="03"
+        eyebrow="Landed stock · GH"
+        title="Available In Ghana"
+        description="Already cleared, already here. These items ship domestically for immediate delivery — no sourcing wait, no sea freight."
+        stamp="Dest · GHA · In stock"
+      />
 
-      {/* Products Section */}
-      <div className="container mx-auto px-4 py-12">
-        {/* Search Bar */}
-        <div className="max-w-xl mx-auto mb-12">
-          <div className="relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-            <input
-              type="text"
-              placeholder="Search products by name or description..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-12 pr-12 py-4 border-2 border-gray-200 rounded-full focus:border-primary-500 focus:outline-none text-gray-900 placeholder-gray-400 shadow-sm"
-            />
-            {searchQuery && (
-              <button
-                onClick={clearSearch}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition"
-                aria-label="Clear search"
-              >
-                <X size={20} />
-              </button>
-            )}
-          </div>
-        </div>
+      <section className="container mx-auto px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
+        <SearchBar
+          value={searchQuery}
+          onChange={setSearchQuery}
+          onClear={clearSearch}
+          className="mb-10 w-full max-w-lg"
+        />
 
         {loading ? (
-          <div className="flex items-center justify-center py-20">
-            <Loader2 className="animate-spin text-primary-600" size={48} />
+          <div className="flex flex-col items-center justify-center gap-4 py-24">
+            <Loader2 className="animate-spin text-beacon-500" size={32} aria-hidden="true" />
+            <p className="label-mono">Loading manifest</p>
           </div>
         ) : filteredProducts.length > 0 ? (
-          <>
-            <div className="mb-8 text-center">
-              <p className="text-gray-600">
-                {searchQuery ? (
-                  <>
-                    Found <strong>{filteredProducts.length}</strong> product{filteredProducts.length !== 1 ? 's' : ''}
-                  </>
-                ) : (
-                  <>
-                    Showing <strong>{filteredProducts.length}</strong> product{filteredProducts.length !== 1 ? 's' : ''} available in Ghana
-                  </>
-                )}
-              </p>
-            </div>
-            <ProductGrid products={filteredProducts} />
-          </>
+          <ProductGrid products={filteredProducts} />
         ) : (
-          <div className="text-center py-20">
+          <div className="border border-dashed border-steel-300 bg-white/60 px-6 py-20 text-center">
             {searchQuery ? (
               <>
-                <p className="text-xl text-gray-600 mb-4">
-                  No products found matching "{searchQuery}"
+                <h3 className="text-2xl">No match in landed stock</h3>
+                <p className="mt-2 text-sm text-steel-600">
+                  Nothing matches &ldquo;{searchQuery}&rdquo;.
                 </p>
-                <button
-                  onClick={clearSearch}
-                  className="inline-block bg-primary-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-primary-700 transition"
-                >
+                <button onClick={clearSearch} className="btn-ink mt-7">
                   Clear Search
                 </button>
               </>
             ) : (
               <>
-                <p className="text-xl text-gray-600 mb-4">
-                  No products are currently available in Ghana.
+                <h3 className="text-2xl">Nothing landed right now</h3>
+                <p className="mt-2 text-sm text-steel-600">
+                  No stock is in Ghana at the moment — the pre-order catalogue is still open.
                 </p>
-                <a
-                  href="/"
-                  className="inline-block bg-primary-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-primary-700 transition"
-                >
-                  Browse All Products
-                </a>
+                <Link href="/" className="btn-ink mt-7">
+                  Browse Catalogue
+                </Link>
               </>
             )}
           </div>
         )}
-      </div>
-    </div>
+      </section>
+    </>
   )
 }
-
