@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, MapPin } from 'lucide-react'
+import { ArrowRight, MapPin, Package } from 'lucide-react'
 
 /**
  * The opening consignment panel. Ink ground, blueprint grid, corner ID stamps —
@@ -44,6 +44,11 @@ export default function Hero() {
             <Link href="/available-in-ghana" className="btn-outline-light">
               <MapPin size={16} aria-hidden="true" />
               Available In Ghana
+            </Link>
+
+            <Link href="/bundles" className="btn-outline-light">
+              <Package size={16} aria-hidden="true" />
+              Bundles
             </Link>
           </div>
         </div>

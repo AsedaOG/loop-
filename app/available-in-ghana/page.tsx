@@ -8,6 +8,16 @@ import { Product } from '@/lib/airtable'
 import { Loader2 } from 'lucide-react'
 import Link from 'next/link'
 
+// Fisher-Yates shuffle algorithm
+function shuffleArray<T>(array: T[]): T[] {
+  const shuffled = [...array]
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
+  }
+  return shuffled
+}
+
 export default function AvailableInGhanaPage() {
   const [allProducts, setAllProducts] = useState<Product[]>([])
   const [filteredProducts, setFilteredProducts] = useState<Product[]>([])
@@ -25,8 +35,10 @@ export default function AvailableInGhanaPage() {
           (product: Product) => product.category === 'Available In Ghana'
         )
 
-        setAllProducts(ghanaProducts)
-        setFilteredProducts(ghanaProducts)
+        // Randomize product order
+        const shuffledProducts = shuffleArray<Product>(ghanaProducts)
+        setAllProducts(shuffledProducts)
+        setFilteredProducts(shuffledProducts)
       } catch (error) {
         console.error('Error fetching products:', error)
       } finally {
@@ -98,7 +110,7 @@ export default function AvailableInGhanaPage() {
                 <p className="mt-2 text-sm text-steel-600">
                   No stock is in Ghana at the moment — the pre-order catalogue is still open.
                 </p>
-                <Link href="/" className="btn-ink mt-7">
+                <Link href="/#products" className="btn-ink mt-7">
                   Browse Catalogue
                 </Link>
               </>

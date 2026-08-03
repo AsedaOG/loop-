@@ -4,6 +4,7 @@ import ShipdonsLockup from './ShipdonsLockup'
 const QUICK_LINKS = [
   { href: '/', label: 'All Products' },
   { href: '/available-in-ghana', label: 'Available In Ghana' },
+  { href: '/bundles', label: 'Bundles' },
   { href: '/about', label: 'About Us' },
   { href: '/profile', label: 'Create Profile' },
   { href: '/contact', label: 'Contact Us' },

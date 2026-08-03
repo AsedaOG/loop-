@@ -40,7 +40,7 @@ export default function CartPage() {
           landed in Ghana.
         </p>
         <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-          <Link href="/" className="btn-ink">
+          <Link href="/#products" className="btn-ink">
             Browse Catalogue
           </Link>
           <Link href="/available-in-ghana" className="btn-outline">
@@ -204,7 +204,7 @@ export default function CartPage() {
             </Link>
 
             <Link
-              href="/"
+              href="/#products"
               className="mt-4 block text-center font-mono text-[11px] uppercase tracking-label text-steel-600 transition-colors hover:text-ink-900"
             >
               Continue Shopping

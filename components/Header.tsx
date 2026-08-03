@@ -2,12 +2,13 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { ShoppingCart, User, Phone, Info, MapPin } from 'lucide-react'
+import { ShoppingCart, User, Phone, Info, MapPin, Package } from 'lucide-react'
 import { useCart } from '@/context/CartContext'
 import ShipdonsLockup from './ShipdonsLockup'
 
 const NAV = [
   { href: '/available-in-ghana', label: 'In Ghana', icon: MapPin },
+  { href: '/bundles', label: 'Bundles', icon: Package },
   { href: '/about', label: 'About', icon: Info },
   { href: '/profile', label: 'Profile', icon: User },
   { href: '/contact', label: 'Contact', icon: Phone },
