@@ -46,6 +46,8 @@ export default function CheckoutPage() {
             productName: item.name,
             quantity: item.quantity,
             price: item.price,
+            includeShip: item.includeShip,
+            shipping: item.shipping,
           })),
           totalAmount: getTotalPrice(),
           totalShipping: getTotalShipping(),

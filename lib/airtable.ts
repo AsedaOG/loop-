@@ -34,6 +34,8 @@ export interface Order {
     productName: string
     quantity: number
     price: number
+    includeShip?: string
+    shipping?: number
   }[]
   totalAmount: number
   totalShipping?: number
@@ -274,13 +276,22 @@ export async function createOrders(orders: Order[], checkoutNumber?: number): Pr
       }, 0)
       console.log('Total Amount:', totalAmount)
       
-      const productNames = orders.reduce((names: string[], order) => {
+      const productLines = orders.reduce((lines: string[], order) => {
         order.products.forEach(product => {
-          names.push(product.productName)
+          const isEstimate = product.includeShip?.toLowerCase().includes('estimate')
+          const itemShipping = (product.shipping || 0) * product.quantity
+          const shippingNote = isEstimate
+            ? 'Shipping: pay on arrival'
+            : itemShipping > 0
+              ? `Shipping: GHC ${itemShipping.toFixed(2)} (included in total)`
+              : 'Shipping: included'
+          lines.push(
+            `${product.productName} - Qty ${product.quantity} x GHC ${product.price.toFixed(2)} - ${shippingNote}`
+          )
         })
-        return names
+        return lines
       }, [])
-      console.log('Product Names:', productNames)
+      console.log('Product Lines:', productLines)
       
       // Calculate total shipping from orders
       const totalShipping = orders.reduce((sum, order) => sum + (order.totalShipping || 0), 0)
@@ -295,7 +306,7 @@ export async function createOrders(orders: Order[], checkoutNumber?: number): Pr
           'Customer Id': customerRecordId ? [customerRecordId] : undefined,
           'Total Amount': totalAmount,
           'Total  Shipping': totalShipping, // Note: Two spaces between Total and Shipping
-          'Products': productNames.join(' | '),
+          'Products': productLines.join('\n'),
         }
       }
       console.log('Checkout Record to create:', JSON.stringify(checkoutRecord, null, 2))
@@ -303,7 +314,7 @@ export async function createOrders(orders: Order[], checkoutNumber?: number): Pr
       const result = await base(checkoutTableName).create([checkoutRecord])
       console.log('✅ Checkout Table record created successfully:', result[0].id)
       
-      console.log(`Created checkout summary: #${finalCheckoutNumber}, Customer: ${customerId}, Total: ${totalAmount}, Shipping: ${totalShipping}, Products: ${productNames.join(', ')}`)
+      console.log(`Created checkout summary: #${finalCheckoutNumber}, Customer: ${customerId}, Total: ${totalAmount}, Shipping: ${totalShipping}, Products: ${productLines.join(' | ')}`)
     } catch (checkoutError: any) {
       console.error('❌ Error creating checkout summary:', checkoutError)
       console.error('Error message:', checkoutError.message)
