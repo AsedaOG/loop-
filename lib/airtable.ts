@@ -306,7 +306,7 @@ export async function createOrders(orders: Order[], checkoutNumber?: number): Pr
           'Customer Id': customerRecordId ? [customerRecordId] : undefined,
           'Total Amount': totalAmount,
           'Total  Shipping': totalShipping, // Note: Two spaces between Total and Shipping
-          'Products': productLines.join(' | '),
+          'Products': productLines.join(', '),
         }
       }
       console.log('Checkout Record to create:', JSON.stringify(checkoutRecord, null, 2))
