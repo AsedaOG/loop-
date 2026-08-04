@@ -124,7 +124,7 @@ export async function getProducts(): Promise<Product[]> {
       return {
         id: record.id,
         productId: productId,
-        name: record.get('Product Name') as string,
+        name: record.get('Product Name') as string || 'Unnamed Product',
         description: record.get('Product INFO') as string || '',
         price: Number(record.get('Unit Price')) || 0,
         image: allImages[0] || undefined,
@@ -295,7 +295,7 @@ export async function createOrders(orders: Order[], checkoutNumber?: number): Pr
           'Customer Id': customerRecordId ? [customerRecordId] : undefined,
           'Total Amount': totalAmount,
           'Total  Shipping': totalShipping, // Note: Two spaces between Total and Shipping
-          'Products': productNames.join(', '),
+          'Products': productNames.join(' | '),
         }
       }
       console.log('Checkout Record to create:', JSON.stringify(checkoutRecord, null, 2))
@@ -361,7 +361,7 @@ export async function getProduct(id: string): Promise<Product | null> {
     return {
       id: record.id,
       productId: productId,
-      name: record.get('Product Name') as string,
+      name: record.get('Product Name') as string || 'Unnamed Product',
       description: record.get('Product INFO') as string || '',
       price: Number(record.get('Unit Price')) || 0,
       image: allImages[0] || undefined,
