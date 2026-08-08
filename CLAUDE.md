@@ -30,6 +30,7 @@ Set in `.env.local` (see `.env.local.example`):
 - `AIRTABLE_PRODUCTS_TABLE` (default `'Products'`), `AIRTABLE_ORDERS_TABLE` (default `'Order Table'`), `AIRTABLE_CUSTOMERS_TABLE` (default `'Customer Table'`), `AIRTABLE_CHECKOUT_TABLE` (default `'Checkout Table'`).
   - Note the inconsistent fallback in `app/api/images/[recordId]/route.ts` — it defaults to `'Product'` (singular), not `'Products'` like everywhere else. If products/images tables are renamed, update both.
 - `NEXT_PUBLIC_TALLY_FORM_URL` — embed URL for the Tally customer-registration form on `/profile`.
+- `CALLMEBOT_PHONE`, `CALLMEBOT_API_KEY` — optional; if both are set, a WhatsApp order-notification is sent to this number via [CallMeBot](https://www.callmebot.com/blog/free-api-whatsapp-messages/) whenever a checkout succeeds. Without both, this silently no-ops (see `lib/whatsapp.ts`).
 
 ## Architecture
 
@@ -70,7 +71,19 @@ Both pages otherwise duplicate the same fetch/search/loading logic against `/api
 
 - `context/CartContext.tsx` is a client-side `CartProvider` (wraps the whole app in `app/layout.tsx`) backed by `localStorage` (key: `"cart"`). There's no server-side cart.
 - Shipping logic reads `includeShip` (a free-text Airtable field) case-insensitively: strings containing `"includes shipping"` add `shipping * quantity` to the total; strings containing `"estimate"` mark the item as "shipping estimate on arrival" (excluded from the total, called out separately in cart/checkout UI via `hasEstimateOnArrival()`).
-- Checkout (`app/checkout/page.tsx`) submits the whole cart in one `POST /api/orders` call; `createOrders` in `lib/airtable.ts` handles fan-out into per-product Order Table records plus the Checkout Table summary, and returns a single human-facing `checkoutNumber` (auto-incremented by reading the max existing `Checkout Number`, not an Airtable autonumber field).
+- `createOrders` in `lib/airtable.ts` handles fan-out into per-product Order Table records plus the Checkout Table summary, and returns a single human-facing `checkoutNumber` (auto-incremented by reading the max existing `Checkout Number`, not an Airtable autonumber field). `app/api/orders/route.ts` (direct create, no payment) still exists but checkout no longer calls it — see below.
+- After `createOrders` succeeds, `sendOrderWhatsAppNotification` (`lib/whatsapp.ts`) notifies the business owner via WhatsApp (CallMeBot). This is best-effort — wrapped in try/catch so a notification failure never fails the checkout response — and no-ops entirely if `CALLMEBOT_PHONE`/`CALLMEBOT_API_KEY` aren't set.
+
+### Payment: Paystack hosted checkout, orders only written after verify
+
+There's no direct-create checkout anymore — payment happens first, Airtable writes happen only once Paystack confirms the money moved. Order fulfillment logic (`lib/orderFulfillment.ts`'s `fulfillPaystackOrder`) is shared by two independent triggers, since either one alone can fail to fire:
+
+1. `app/checkout/page.tsx` submits the cart to `POST /api/paystack/initialize`, which recomputes the total from the submitted line items (not a client-supplied total, so a tampered request body can't undercharge — though per-item prices are still client-supplied, since there's no Airtable price re-lookup), calls Paystack's `transaction/initialize` via `lib/paystack.ts` with the whole order (customerId, comments, products, totals) stuffed into Paystack's `metadata` field, and returns an `authorizationUrl`.
+2. The browser does a full navigation (`window.location.href`, not a client-side route change) to that Paystack-hosted page. The cart stays in `localStorage` untouched during this trip.
+3. **Fast path**: Paystack redirects the browser back to `app/api/paystack/callback/route.ts` (a `GET`), which calls `verifyTransaction` (server-side, using `PAYSTACK_SECRET_KEY`) and, if `status === 'success'`, calls `fulfillPaystackOrder`. It then redirects to `/checkout?status=success&checkoutNumber=N` or `/checkout?status=failed`; `CheckoutPageInner` reads that via `useSearchParams` (wrapped in `Suspense`, required for `useSearchParams` in the app router) to show the existing success screen or a failure alert, then strips the query string with `router.replace('/checkout')`.
+4. **Reliable fallback**: `app/api/paystack/webhook/route.ts` (a `POST`, called by Paystack's servers directly — not the customer's browser) fires on `charge.success` regardless of whether the browser ever made it back to the callback route (closed tab, network drop mid-redirect). It verifies the `x-paystack-signature` header (HMAC-SHA512 of the raw body using `PAYSTACK_SECRET_KEY`) before trusting the payload, then also calls `fulfillPaystackOrder`. This must be registered as the Webhook URL in the Paystack dashboard (Settings > API Keys & Webhooks) — it's never called automatically just by deploying the route.
+5. Whichever of the two fires first does the real work; `fulfillPaystackOrder` calls `orderExistsForReference` (in `lib/airtable.ts`) first and no-ops if an order for that Paystack reference already exists — the reference is appended into the Order Table `comments` field as `[paystack:<reference>]` specifically so this lookup works. This closes the common double-fire case (both callback and webhook eventually fire for one payment) but not a same-instant race between the two, since Airtable has no create-if-not-exists primitive to lock on — acceptable at this app's order volume.
+6. `PAYSTACK_SECRET_KEY` is server-only — there's no public key anywhere in this flow since Paystack's hosted page (not client-side inline JS) collects card details.
 
 ### Styling — SHIPDONS brand system
 

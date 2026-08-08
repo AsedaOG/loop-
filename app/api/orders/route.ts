@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createOrders } from '@/lib/airtable'
+import { sendOrderWhatsAppNotification } from '@/lib/whatsapp'
 
 export async function POST(request: Request) {
   try {
@@ -30,6 +31,23 @@ export async function POST(request: Request) {
         { error: 'Failed to create order. Please check server logs for details.' },
         { status: 500 }
       )
+    }
+
+    if (result.checkoutNumber) {
+      try {
+        await sendOrderWhatsAppNotification({
+          checkoutNumber: result.checkoutNumber,
+          customerId,
+          products: products.map((p: { productName: string; quantity: number }) => ({
+            productName: p.productName,
+            quantity: p.quantity,
+          })),
+          totalAmount,
+          totalShipping,
+        })
+      } catch (notifyError) {
+        console.error('Error sending order WhatsApp notification:', notifyError)
+      }
     }
 
     return NextResponse.json(
