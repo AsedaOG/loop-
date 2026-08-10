@@ -12,7 +12,7 @@ interface CartContextType {
   cart: CartItem[]
   /** False until the cart has been read from localStorage after mount. */
   isLoaded: boolean
-  addToCart: (product: Product, selectedColour?: string) => void
+  addToCart: (product: Product, selectedColour?: string, quantity?: number) => void
   removeFromCart: (productId: string, selectedColour?: string) => void
   updateQuantity: (productId: string, quantity: number, selectedColour?: string) => void
   clearCart: () => void
@@ -45,7 +45,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [cart, isLoaded])
 
-  const addToCart = (product: Product, selectedColour?: string) => {
+  const addToCart = (product: Product, selectedColour?: string, quantity: number = 1) => {
     setCart((prevCart) => {
       const existingItem = prevCart.find(
         (item) => item.id === product.id && item.selectedColour === selectedColour
@@ -53,11 +53,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (existingItem) {
         return prevCart.map((item) =>
           item.id === product.id && item.selectedColour === selectedColour
-            ? { ...item, quantity: item.quantity + 1 }
+            ? { ...item, quantity: item.quantity + quantity }
             : item
         )
       }
-      return [...prevCart, { ...product, quantity: 1, selectedColour }]
+      return [...prevCart, { ...product, quantity, selectedColour }]
     })
   }
 
