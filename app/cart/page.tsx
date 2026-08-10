@@ -74,7 +74,7 @@ export default function CartPage() {
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <ul className="space-y-3 lg:col-span-2">
           {cart.map((item) => (
-            <li key={item.id} className="rounded-md border border-ink-900/10 bg-white p-4 shadow-sm">
+            <li key={`${item.id}-${item.selectedColour ?? 'none'}`} className="rounded-md border border-ink-900/10 bg-white p-4 shadow-sm">
               <div className="flex gap-4">
                 <CartItemImage
                   recordId={item.id}
@@ -89,6 +89,10 @@ export default function CartPage() {
                   <p className="mt-1 font-mono text-xs text-steel-600">
                     GH₵ {item.price.toFixed(2)} each
                   </p>
+
+                  {item.selectedColour && (
+                    <p className="stamp mt-2.5">{item.selectedColour}</p>
+                  )}
 
                   {/* Shipping status */}
                   {item.includeShip?.toLowerCase().includes('estimate') ? (
@@ -106,7 +110,7 @@ export default function CartPage() {
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-1 rounded-md border border-ink-900/15">
                       <button
-                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                        onClick={() => updateQuantity(item.id, item.quantity - 1, item.selectedColour)}
                         className="p-2 text-steel-600 transition-colors hover:bg-fog hover:text-ink-900"
                         aria-label={`Decrease quantity of ${item.name}`}
                       >
@@ -119,7 +123,7 @@ export default function CartPage() {
                         {item.quantity}
                       </span>
                       <button
-                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                        onClick={() => updateQuantity(item.id, item.quantity + 1, item.selectedColour)}
                         className="p-2 text-steel-600 transition-colors hover:bg-fog hover:text-ink-900"
                         aria-label={`Increase quantity of ${item.name}`}
                       >
@@ -132,7 +136,7 @@ export default function CartPage() {
                         GH₵ {(item.price * item.quantity).toFixed(2)}
                       </p>
                       <button
-                        onClick={() => removeFromCart(item.id)}
+                        onClick={() => removeFromCart(item.id, item.selectedColour)}
                         className="p-1 text-steel-600 transition-colors hover:text-beacon-700"
                         aria-label={`Remove ${item.name} from cart`}
                       >
@@ -180,7 +184,7 @@ export default function CartPage() {
                 </p>
                 <ul className="mt-2 space-y-1 text-xs leading-relaxed text-steel-600">
                   {estimateItems.map((item) => (
-                    <li key={item.id}>{item.name}</li>
+                    <li key={`${item.id}-${item.selectedColour ?? 'none'}`}>{item.name}</li>
                   ))}
                 </ul>
                 <p className="mt-2 text-[11px] leading-relaxed text-steel-600">

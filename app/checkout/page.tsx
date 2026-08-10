@@ -81,6 +81,7 @@ function CheckoutPageInner() {
             price: item.price,
             includeShip: item.includeShip,
             shipping: item.shipping,
+            colour: item.selectedColour,
           })),
         }),
       })
@@ -267,13 +268,18 @@ function CheckoutPageInner() {
 
           <ul className="space-y-3.5">
             {cart.map((item) => (
-              <li key={item.id} className="border-b border-dashed border-ink-900/15 pb-3.5">
+              <li key={`${item.id}-${item.selectedColour ?? 'none'}`} className="border-b border-dashed border-ink-900/15 pb-3.5">
                 <div className="flex justify-between gap-4">
                   <p className="text-sm leading-snug text-ink-900">
                     {item.name}
                     <span className="ml-1.5 font-mono text-xs text-steel-600">
                       ×{item.quantity}
                     </span>
+                    {item.selectedColour && (
+                      <span className="ml-1.5 font-mono text-xs text-steel-600">
+                        ({item.selectedColour})
+                      </span>
+                    )}
                   </p>
                   <p className="whitespace-nowrap font-mono text-sm font-semibold text-ink-900">
                     GH₵ {(item.price * item.quantity).toFixed(2)}
@@ -316,7 +322,7 @@ function CheckoutPageInner() {
               </p>
               <ul className="mt-2 space-y-1 text-xs leading-relaxed text-steel-600">
                 {estimateItems.map((item) => (
-                  <li key={item.id}>
+                  <li key={`${item.id}-${item.selectedColour ?? 'none'}`}>
                     {item.name} ×{item.quantity}
                   </li>
                 ))}

@@ -12,11 +12,12 @@ export default function ProductCard({ product }: { product: Product }) {
   const [showAdded, setShowAdded] = useState(false)
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
   const [showLightbox, setShowLightbox] = useState(false)
+  const [selectedColour, setSelectedColour] = useState(product.colours?.[0])
 
   // Fetch fresh images from Airtable dynamically
   const { images: dynamicImages, isLoading: imagesLoading } = useDynamicImages(product.id)
 
-  const isInCart = cart.some((item) => item.id === product.id)
+  const isInCart = cart.some((item) => item.id === product.id && item.selectedColour === selectedColour)
   // Use dynamic images if available, fallback to cached images
   const images = dynamicImages.length > 0 ? dynamicImages : (product.images || (product.image ? [product.image] : []))
   const hasMultipleImages = images.length > 1
@@ -32,7 +33,7 @@ export default function ProductCard({ product }: { product: Product }) {
   }
 
   const handleAddToCart = () => {
-    addToCart(product)
+    addToCart(product, selectedColour)
     setShowAdded(true)
     setTimeout(() => setShowAdded(false), 2000)
   }
@@ -152,6 +153,24 @@ export default function ProductCard({ product }: { product: Product }) {
             <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-steel-600">
               {product.description}
             </p>
+          )}
+
+          {product.colours && product.colours.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {product.colours.map((colour) => (
+                <button
+                  key={colour}
+                  type="button"
+                  onClick={() => setSelectedColour(colour)}
+                  aria-pressed={selectedColour === colour}
+                  className={`stamp transition-colors hover:border-beacon-500/60 ${
+                    selectedColour === colour ? 'stamp-beacon' : ''
+                  }`}
+                >
+                  {colour}
+                </button>
+              ))}
+            </div>
           )}
 
           <div className="mt-auto flex items-end justify-between gap-3 border-t border-ink-900/10 pt-4">

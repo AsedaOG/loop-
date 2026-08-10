@@ -20,6 +20,7 @@ export interface Product {
   inStock?: boolean
   includeShip?: string
   shipping?: number
+  colours?: string[]
 }
 
 export interface Order {
@@ -36,6 +37,7 @@ export interface Order {
     price: number
     includeShip?: string
     shipping?: number
+    colour?: string
   }[]
   totalAmount: number
   totalShipping?: number
@@ -91,6 +93,17 @@ export async function getCustomerRecordId(customerId: string): Promise<string | 
   }
 }
 
+// Colour choices come from the 'Colour' multipleSelects field. 'None' is a
+// literal marker meaning "no colour picker for this product" - filter it out
+// so an empty/absent result and a "None" selection both suppress the picker.
+function parseColours(record: any): string[] | undefined {
+  const rawColours = record.get('Colour') as any[]
+  const colours = Array.isArray(rawColours)
+    ? rawColours.filter((c) => typeof c === 'string' && c.trim().toLowerCase() !== 'none')
+    : []
+  return colours.length > 0 ? colours : undefined
+}
+
 // Fetch all products
 export async function getProducts(): Promise<Product[]> {
   // Return demo products if Airtable is not configured
@@ -135,6 +148,7 @@ export async function getProducts(): Promise<Product[]> {
         inStock: true, // No stock field in your schema, defaulting to true
         includeShip: record.get('Include ship?') as string || undefined,
         shipping: Number(record.get('shipping')) || 0,
+        colours: parseColours(record),
       }
     })
   } catch (error) {
@@ -244,6 +258,7 @@ export async function createOrders(orders: Order[], checkoutNumber?: number): Pr
             'Order Quantity': product.quantity, // Quantity from cart
             'Checkout Number': finalCheckoutNumber, // Auto-incremented number
             'comments': order.comments || '',
+            'Colour': product.colour || 'None',
           },
         })
       }
@@ -306,7 +321,11 @@ export async function createOrders(orders: Order[], checkoutNumber?: number): Pr
           'Customer Id': customerRecordId ? [customerRecordId] : undefined,
           'Total Amount': totalAmount,
           'Total  Shipping': totalShipping, // Note: Two spaces between Total and Shipping
-          'Products': productLines.join(', '),
+          // ' | ' rather than ', ' - some product names contain literal commas
+          // (e.g. "ADJUSTABLE TABLE(160*60), GAMING CHAIR, ..."), which would
+          // otherwise be indistinguishable from the item separator once this
+          // string is split apart in the Make.com order-confirmation email.
+          'Products': productLines.join(' | '),
         }
       }
       console.log('Checkout Record to create:', JSON.stringify(checkoutRecord, null, 2))
@@ -402,6 +421,7 @@ export async function getProduct(id: string): Promise<Product | null> {
       inStock: true, // No stock field in your schema, defaulting to true
       includeShip: record.get('Include ship?') as string || undefined,
       shipping: Number(record.get('shipping')) || 0,
+      colours: parseColours(record),
     }
   } catch (error) {
     console.error('Error fetching product:', error)

@@ -8,6 +8,7 @@ interface OrderProduct {
   price: number
   includeShip?: string
   shipping?: number
+  colour?: string
 }
 
 export async function POST(request: Request) {

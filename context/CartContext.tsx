@@ -5,15 +5,16 @@ import { Product } from '@/lib/airtable'
 
 export interface CartItem extends Product {
   quantity: number
+  selectedColour?: string
 }
 
 interface CartContextType {
   cart: CartItem[]
   /** False until the cart has been read from localStorage after mount. */
   isLoaded: boolean
-  addToCart: (product: Product) => void
-  removeFromCart: (productId: string) => void
-  updateQuantity: (productId: string, quantity: number) => void
+  addToCart: (product: Product, selectedColour?: string) => void
+  removeFromCart: (productId: string, selectedColour?: string) => void
+  updateQuantity: (productId: string, quantity: number, selectedColour?: string) => void
   clearCart: () => void
   getTotalItems: () => number
   getTotalPrice: () => number
@@ -44,32 +45,36 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [cart, isLoaded])
 
-  const addToCart = (product: Product) => {
+  const addToCart = (product: Product, selectedColour?: string) => {
     setCart((prevCart) => {
-      const existingItem = prevCart.find((item) => item.id === product.id)
+      const existingItem = prevCart.find(
+        (item) => item.id === product.id && item.selectedColour === selectedColour
+      )
       if (existingItem) {
         return prevCart.map((item) =>
-          item.id === product.id
+          item.id === product.id && item.selectedColour === selectedColour
             ? { ...item, quantity: item.quantity + 1 }
             : item
         )
       }
-      return [...prevCart, { ...product, quantity: 1 }]
+      return [...prevCart, { ...product, quantity: 1, selectedColour }]
     })
   }
 
-  const removeFromCart = (productId: string) => {
-    setCart((prevCart) => prevCart.filter((item) => item.id !== productId))
+  const removeFromCart = (productId: string, selectedColour?: string) => {
+    setCart((prevCart) =>
+      prevCart.filter((item) => !(item.id === productId && item.selectedColour === selectedColour))
+    )
   }
 
-  const updateQuantity = (productId: string, quantity: number) => {
+  const updateQuantity = (productId: string, quantity: number, selectedColour?: string) => {
     if (quantity <= 0) {
-      removeFromCart(productId)
+      removeFromCart(productId, selectedColour)
       return
     }
     setCart((prevCart) =>
       prevCart.map((item) =>
-        item.id === productId ? { ...item, quantity } : item
+        item.id === productId && item.selectedColour === selectedColour ? { ...item, quantity } : item
       )
     )
   }
