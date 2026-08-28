@@ -1,54 +1,22 @@
 'use client'
 
 import { useCart } from '@/context/CartContext'
-import { Suspense, useEffect, useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Loader2, Info, Truck, ArrowRight } from 'lucide-react'
 import Barcode from '@/components/Barcode'
 
 export default function CheckoutPage() {
-  return (
-    <Suspense fallback={null}>
-      <CheckoutPageInner />
-    </Suspense>
-  )
-}
-
-function CheckoutPageInner() {
   const { cart, isLoaded, getTotalPrice, getTotalShipping, hasEstimateOnArrival, clearCart } = useCart()
   const router = useRouter()
-  const searchParams = useSearchParams()
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
   const [checkoutNumber, setCheckoutNumber] = useState<number | null>(null)
   const [formData, setFormData] = useState({
     customerId: '',
-    email: '',
     comments: '',
   })
-
-  // Returning from Paystack's hosted checkout: the redirect carries a
-  // status query param instead of a normal form response.
-  useEffect(() => {
-    const status = searchParams.get('status')
-    if (!status) return
-
-    if (status === 'success') {
-      const num = searchParams.get('checkoutNumber')
-      setSuccess(true)
-      setCheckoutNumber(num ? Number(num) : null)
-      clearCart()
-      setTimeout(() => {
-        router.push('/')
-      }, 8000)
-    } else if (status === 'failed') {
-      alert('Payment was not completed. Please try again.')
-    }
-
-    router.replace('/checkout')
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams])
 
   const subtotal = getTotalPrice()
   const shippingCost = getTotalShipping()
@@ -65,14 +33,13 @@ function CheckoutPageInner() {
     setLoading(true)
 
     try {
-      const response = await fetch('/api/paystack/initialize', {
+      const response = await fetch('/api/orders', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           customerId: formData.customerId,
-          email: formData.email,
           comments: formData.comments,
           products: cart.map((item) => ({
             productId: item.id, // Airtable record ID for linked record
@@ -83,22 +50,27 @@ function CheckoutPageInner() {
             shipping: item.shipping,
             colour: item.selectedColour,
           })),
+          totalAmount: getTotalPrice(),
+          totalShipping: getTotalShipping(),
         }),
       })
 
       const data = await response.json()
 
       if (response.ok) {
-        // Full navigation - cart stays in localStorage until Paystack
-        // redirects back to /api/paystack/callback on success.
-        window.location.href = data.authorizationUrl
+        setSuccess(true)
+        setCheckoutNumber(data.checkoutNumber)
+        clearCart()
+        setTimeout(() => {
+          router.push('/')
+        }, 8000)
       } else {
-        alert(data.error || 'Failed to start payment. Please try again.')
-        setLoading(false)
+        alert(data.error || 'Failed to place order. Please try again.')
       }
     } catch (error) {
-      console.error('Error starting payment:', error)
+      console.error('Error placing order:', error)
       alert('An error occurred. Please try again.')
+    } finally {
       setLoading(false)
     }
   }
@@ -208,24 +180,6 @@ function CheckoutPageInner() {
             </div>
 
             <div>
-              <label htmlFor="email" className="label-mono mb-2 block text-ink-900">
-                Email <span className="text-beacon-700">*</span>
-              </label>
-              <input
-                id="email"
-                type="email"
-                required
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="field"
-                placeholder="you@example.com"
-              />
-              <p className="mt-2 text-xs leading-relaxed text-steel-600">
-                Your payment receipt goes here.
-              </p>
-            </div>
-
-            <div>
               <label htmlFor="comments" className="label-mono mb-2 block text-ink-900">
                 Instructions
               </label>
@@ -243,11 +197,11 @@ function CheckoutPageInner() {
               {loading ? (
                 <>
                   <Loader2 className="animate-spin" size={16} aria-hidden="true" />
-                  Redirecting to Paystack
+                  Processing
                 </>
               ) : (
                 <>
-                  Pay GH₵ {grandTotal.toFixed(2)}
+                  Place Order
                   <ArrowRight size={16} aria-hidden="true" />
                 </>
               )}

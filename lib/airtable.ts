@@ -356,27 +356,6 @@ export async function createOrders(orders: Order[], checkoutNumber?: number): Pr
   }
 }
 
-// Check whether an order for this Paystack reference has already been recorded.
-// Guards against double-creating orders if the payment callback URL is hit
-// twice (e.g. browser refresh/back-forward after redirect from Paystack).
-export async function orderExistsForReference(reference: string): Promise<boolean> {
-  if (!base) return false
-
-  try {
-    const records = await base(process.env.AIRTABLE_ORDERS_TABLE || 'Order Table')
-      .select({
-        filterByFormula: `FIND('${reference}', {comments}) > 0`,
-        maxRecords: 1,
-      })
-      .firstPage()
-
-    return records.length > 0
-  } catch (error) {
-    console.error('Error checking for existing order by reference:', error)
-    return false
-  }
-}
-
 // Create an order (single item) - kept for backward compatibility
 export async function createOrder(order: Order): Promise<string | null> {
   const result = await createOrders([order], order.checkoutNumber)
