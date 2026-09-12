@@ -46,6 +46,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [cart, isLoaded])
 
   const addToCart = (product: Product, selectedColour?: string, quantity: number = 1) => {
+    const minOrder = product.minOrder && product.minOrder > 1 ? product.minOrder : 1
     setCart((prevCart) => {
       const existingItem = prevCart.find(
         (item) => item.id === product.id && item.selectedColour === selectedColour
@@ -57,7 +58,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             : item
         )
       }
-      return [...prevCart, { ...product, quantity, selectedColour }]
+      // New line items must meet the product's minimum order quantity.
+      return [...prevCart, { ...product, quantity: Math.max(quantity, minOrder), selectedColour }]
     })
   }
 
@@ -68,15 +70,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }
 
   const updateQuantity = (productId: string, quantity: number, selectedColour?: string) => {
-    if (quantity <= 0) {
-      removeFromCart(productId, selectedColour)
-      return
-    }
-    setCart((prevCart) =>
-      prevCart.map((item) =>
-        item.id === productId && item.selectedColour === selectedColour ? { ...item, quantity } : item
+    setCart((prevCart) => {
+      const item = prevCart.find((i) => i.id === productId && i.selectedColour === selectedColour)
+      const minOrder = item?.minOrder && item.minOrder > 1 ? item.minOrder : 1
+      // Dropping below the minimum order removes the item rather than leaving a disallowed quantity.
+      if (quantity < minOrder) {
+        return prevCart.filter((i) => !(i.id === productId && i.selectedColour === selectedColour))
+      }
+      return prevCart.map((i) =>
+        i.id === productId && i.selectedColour === selectedColour ? { ...i, quantity } : i
       )
-    )
+    })
   }
 
   const clearCart = () => {

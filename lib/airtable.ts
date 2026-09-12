@@ -21,6 +21,7 @@ export interface Product {
   includeShip?: string
   shipping?: number
   colours?: string[]
+  minOrder?: number
 }
 
 export interface Order {
@@ -121,21 +122,23 @@ export async function getProducts(): Promise<Product[]> {
 
     return records.map((record) => {
       const imageAttachments = record.get('images') as any[]
-      const allImages = Array.isArray(imageAttachments) 
+      const allImages = Array.isArray(imageAttachments)
         ? imageAttachments.map(img => img.url).filter(Boolean)
         : []
-      
+
       // Handle Product Type - it comes as an array from Airtable
       const productType = record.get('Product Type')
       const category = Array.isArray(productType) && productType.length > 0
         ? productType[0]
         : (typeof productType === 'string' ? productType : 'General')
-      
+
       const rawProductId = record.get('Product Id')
-      const productId = typeof rawProductId === 'string' || typeof rawProductId === 'number' 
-        ? rawProductId 
+      const productId = typeof rawProductId === 'string' || typeof rawProductId === 'number'
+        ? rawProductId
         : undefined
-      
+
+      const minOrder = Number(record.get('Minimum Order')) || 1
+
       return {
         id: record.id,
         productId: productId,
@@ -149,6 +152,7 @@ export async function getProducts(): Promise<Product[]> {
         includeShip: record.get('Include ship?') as string || undefined,
         shipping: Number(record.get('shipping')) || 0,
         colours: parseColours(record),
+        minOrder,
       }
     })
   } catch (error) {
@@ -384,10 +388,12 @@ export async function getProduct(id: string): Promise<Product | null> {
       : (typeof productType === 'string' ? productType : 'General')
     
     const rawProductId = record.get('Product Id')
-    const productId = typeof rawProductId === 'string' || typeof rawProductId === 'number' 
-      ? rawProductId 
+    const productId = typeof rawProductId === 'string' || typeof rawProductId === 'number'
+      ? rawProductId
       : undefined
-    
+
+    const minOrder = Number(record.get('Minimum Order')) || 1
+
     return {
       id: record.id,
       productId: productId,
@@ -401,6 +407,7 @@ export async function getProduct(id: string): Promise<Product | null> {
       includeShip: record.get('Include ship?') as string || undefined,
       shipping: Number(record.get('shipping')) || 0,
       colours: parseColours(record),
+      minOrder,
     }
   } catch (error) {
     console.error('Error fetching product:', error)

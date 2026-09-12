@@ -140,6 +140,10 @@ export default function ProductCard({ product }: { product: Product }) {
           </p>
         )}
 
+        {product.minOrder && product.minOrder > 1 && (
+          <p className="label-mono mt-2.5 text-beacon-700">Min. order {product.minOrder} units</p>
+        )}
+
         {product.colours && product.colours.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">
             {product.colours.map((colour) => (

@@ -29,9 +29,21 @@ export default function ProductDetail({ product }: { product: Product }) {
 
   const totalItems = Object.values(quantities).reduce((sum, q) => sum + q, 0)
   const totalPrice = totalItems * product.price
+  const minOrder = product.minOrder && product.minOrder > 1 ? product.minOrder : 1
 
   const updateQty = (key: string, delta: number) => {
-    setQuantities((prev) => ({ ...prev, [key]: Math.max(0, (prev[key] || 0) + delta) }))
+    setQuantities((prev) => {
+      const current = prev[key] || 0
+      let next = current + delta
+      if (delta > 0 && current === 0) {
+        // First unit of a line item must satisfy the minimum order quantity.
+        next = minOrder
+      } else if (delta < 0 && next > 0 && next < minOrder) {
+        // Can't sit between 0 and the minimum — drop the line item instead.
+        next = 0
+      }
+      return { ...prev, [key]: Math.max(0, next) }
+    })
   }
 
   const handleAddToCart = () => {
@@ -140,6 +152,9 @@ export default function ProductDetail({ product }: { product: Product }) {
 
           {/* Quantity grid */}
           <div className="mt-8 space-y-3 border-t border-ink-900/10 pt-6">
+            {minOrder > 1 && (
+              <p className="label-mono text-beacon-700">Minimum order: {minOrder} units</p>
+            )}
             {colours
               ? colours.map((colour) => (
                   <div
