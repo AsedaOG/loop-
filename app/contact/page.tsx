@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 }
 
 const CHANNELS = [
-  { icon: Mail, label: 'Email', value: 'importscoop@gmail.com', href: 'mailto:importscoop@gmail.com' },
+  { icon: Mail, label: 'Email', value: 'sales@shipdons.com', href: 'mailto:sales@shipdons.com' },
   { icon: Phone, label: 'Phone', value: '0267 608 944', href: 'tel:0267608944' },
   { icon: MapPin, label: 'Location', value: 'Accra, Ghana', href: null },
 ]

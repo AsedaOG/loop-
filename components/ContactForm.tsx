@@ -3,7 +3,7 @@
 import { Send } from 'lucide-react'
 import { useState } from 'react'
 
-const CONTACT_EMAIL = 'importscoop@gmail.com'
+const CONTACT_EMAIL = 'sales@shipdons.com'
 
 export default function ContactForm() {
   const [formData, setFormData] = useState({

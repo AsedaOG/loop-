@@ -12,7 +12,7 @@ const QUICK_LINKS = [
 ]
 
 const CONTACT = [
-  { href: 'mailto:importscoop@gmail.com', label: 'importscoop@gmail.com' },
+  { href: 'mailto:sales@shipdons.com', label: 'sales@shipdons.com' },
   { href: 'tel:0267608944', label: '0267 608 944' },
 ]
 
